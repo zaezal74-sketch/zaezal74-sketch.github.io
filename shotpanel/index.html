@@ -30,7 +30,13 @@
     lang: "ko",
     mode: "mind",
     moodByDate: {},
-    routine: {},
+    routine: (function () {
+      var r = {};
+      r[key(1)] = { breath: true, meditation: true, journal: true };
+      r[key(2)] = { breath: true, meditation: true };
+      r[key(3)] = { breath: true };
+      return r;
+    })(),
     coach: [],
     pi: { connected: true, username: "hyunni_pioneer", offerings: [], mine: 0 },
     settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true },
@@ -68,9 +74,15 @@
       var w = frame.contentWindow;
       var doc = w.document;
       w.SoulSync.switchTab("routine");
-      // Stop on the challenge card, under the tab's own heading.
+      // Stop on the challenge card itself: its top just under the header, so
+      // the whole card (all three phases and the A2U note) is in the window.
       w.requestAnimationFrame(function () {
-        doc.getElementById("appMain").scrollTop = 0;
+        var main = doc.getElementById("appMain");
+        var card = doc.querySelector(".challenge-card");
+        if (main && card) {
+          var top = card.getBoundingClientRect().top - main.getBoundingClientRect().top;
+          main.scrollTop = Math.max(0, top + main.scrollTop - 10);
+        }
       });
     } catch (e) { /* ignore */ }
   };
